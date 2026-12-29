@@ -1809,25 +1809,16 @@ func mimocode(home, cfg string) *Agent {
 // (openharmony-sig/deveco-code, #1885). It keeps OpenCode's config shape
 // in its own folder, $XDG_CONFIG_HOME/deveco, merging config.json,
 // deveco.json and deveco.jsonc there (packages/opencode/src/config,
-// loadGlobal); DEVECO_CONFIG_DIR adds a folder read after it, as
-// OPENCODE_CONFIG_DIR does OpenCode's, so what magpie writes there wins.
+// loadGlobal). Unlike OpenCode's OPENCODE_CONFIG_DIR, DEVECO_CONFIG_DIR
+// moves nothing: 0.2.4 ignores it (#11809), so magpie writes where
+// DevEco Code actually reads, whatever the variable says.
 // Its auth is xdg-basedir's data folder's, ~/.local/share/deveco. 0.2.3's
 // requests to a provider of the config's say "deveco/0.2.3 ai-sdk/…", but
 // much of the OpenCode code it keeps still sends OpenCode's own User-Agent
 // (opencode/<version>), so its key names it as well (openCodeKeyAt).
 func deveco(home, cfg string) *Agent {
 	return openCodeLike(here(home), "deveco", "DevEco Code", "deveco-color", "deveco",
-		devecoDir(cfg), filepath.Join(home, ".local", "share", "deveco", "auth.json"), []string{"deveco"})
-}
-
-// devecoDir is the folder DevEco Code reads its user config from:
-// $DEVECO_CONFIG_DIR when set to an absolute folder, else
-// $XDG_CONFIG_HOME/deveco (cfg).
-func devecoDir(cfg string) string {
-	if d := strings.TrimSpace(appdir.Getenv("DEVECO_CONFIG_DIR")); filepath.IsAbs(d) {
-		return d
-	}
-	return filepath.Join(cfg, "deveco")
+		filepath.Join(cfg, "deveco"), filepath.Join(home, ".local", "share", "deveco", "auth.json"), []string{"deveco"})
 }
 
 func pi(home string) *Agent { return piIn(here(home)) }

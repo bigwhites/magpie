@@ -11,8 +11,8 @@ import (
 
 // DevEco Code (#1885) keeps OpenCode's config shape in ~/.config/deveco:
 // the first of deveco.jsonc, deveco.json and config.json there is the one
-// it reads last, so the one magpie writes; DEVECO_CONFIG_DIR, read after
-// all of them, when set to an absolute folder.
+// it reads last, so the one magpie writes. DEVECO_CONFIG_DIR does not
+// move it: 0.2.4 ignores the variable (#11809), so magpie does too.
 func TestDevEcoConfigAsItFindsIt(t *testing.T) {
 	home := syncHome(t)
 	cfg := filepath.Join(home, ".config")
@@ -32,7 +32,7 @@ func TestDevEcoConfigAsItFindsIt(t *testing.T) {
 
 	moved := filepath.Join(home, "deveco-cfg")
 	t.Setenv("DEVECO_CONFIG_DIR", moved)
-	if a := deveco(home, cfg); a.Path != filepath.Join(moved, "deveco.json") {
+	if a := deveco(home, cfg); a.Path != filepath.Join(dir, "deveco.jsonc") {
 		t.Fatalf("with DEVECO_CONFIG_DIR, config at %s", a.Path)
 	}
 	t.Setenv("DEVECO_CONFIG_DIR", "deveco-cfg")
